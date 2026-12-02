@@ -1,0 +1,10 @@
+<div hx-get="/parser/jobs/{{ job.id }}" hx-trigger="every 2s" hx-target="#result" hx-swap="innerHTML">
+  {% if notice %}<p class="muted">{{ notice }}</p>{% endif %}
+  <p><strong>Parsing {{ job.filename }}…</strong></p>
+  <progress max="{{ job.total or 1 }}" value="{{ job.done }}" style="width:100%"></progress>
+  <p class="muted">
+    {% if job.total %}Round {{ job.done }} of {{ job.total }}{% else %}Reading pages…{% endif %}
+    &middot; {{ job.report.needs_review }} flagged so far &middot; {{ job.report.retried }} retries
+  </p>
+  <p class="muted">You can leave this page; the parse keeps running and shows up here when you come back.</p>
+</div>

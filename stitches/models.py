@@ -26,10 +26,26 @@ STITCHES_PRODUCED: dict[str, int] = {
     "dc": 1,
     "tr": 1,
     "inc": 2,
+    "hdc-inc": 2,  # 2 hdc in the same stitch: one tap, two stitches
     "dec": 1,
     "ch": 0,
     "sl st": 0,
+    # Actions that add no stitches but are still worth showing in the counter.
+    "turn": 0,
+    "fasten off": 0,
+    "skip": 0,
+    "mr": 0,
 }
+
+KNOWN_ACTIONS = frozenset(STITCHES_PRODUCED)
+
+
+def base_stitch(name: str) -> str:
+    """'sc blo' / 'sc flo' count like 'sc': loop modifiers don't change the count."""
+    for suffix in (" blo", " flo"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
 
 
 class Stitch(BaseModel):
@@ -57,7 +73,7 @@ class Round(BaseModel):
         return _expand(self.steps)
 
     def stitch_count(self) -> int:
-        return sum(STITCHES_PRODUCED.get(a, 0) for a in self.actions())
+        return sum(STITCHES_PRODUCED.get(base_stitch(a), 0) for a in self.actions())
 
     def is_consistent(self) -> bool:
         """True if the steps add up to the declared total (or none declared)."""

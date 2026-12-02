@@ -1,0 +1,6 @@
+<h2>Saved</h2>
+<p>
+  Saved as <code>{{ job.saved_slug }}</code>{% if rounds %} with {{ rounds }} rounds{% endif %}.
+  {% if flagged %}<br>{{ flagged }} of them still don't match their printed stitch count and are marked for review.{% endif %}
+</p>
+<p><a href="/counter/{{ job.saved_slug }}">Open in the counter</a> &middot; <a href="/patterns">All patterns</a></p>

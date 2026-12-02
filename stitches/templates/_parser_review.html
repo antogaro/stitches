@@ -1,0 +1,43 @@
+{% set r = job.report %}
+{% if not sections %}
+  <p class="err">No rounds were found in this PDF. Rounds need to start with a number or "R1:" / "Rnd 1:" style label.</p>
+{% else %}
+<form hx-post="/parser/jobs/{{ job.id }}/save" hx-target="#result" hx-swap="innerHTML">
+  <h2>Review</h2>
+  <p>
+    {{ r.rounds }} rounds: <strong>{{ r.ok }}</strong> match the printed stitch count,
+    <strong>{{ r.needs_review }}</strong> need your attention{% if r.no_total %},
+    {{ r.no_total }} have no printed count to check against{% endif %}.
+  </p>
+  <p class="muted">
+    "Matches the printed count" means the stitches add up, not that the order is right.
+    Notation: <code>6 sc</code>, <code>(sc, inc) x6</code>, <code>ch 2, 3 dc</code>.
+    Empty a field to leave that round out.
+  </p>
+
+  {% for p in problems %}<p class="err">{{ p }}</p>{% endfor %}
+
+  <p>
+    <label>Pattern name <input name="name" value="{{ name }}" required></label>
+    <label>File name <input name="slug" value="{{ slug }}" required pattern="[a-z0-9][a-z0-9\-]*"></label>
+  </p>
+
+  {% for sec in sections %}
+    <h3><input name="{{ sec.key }}" value="{{ sec.name }}" aria-label="Section name"></h3>
+    {% for rnd in sec.rounds %}
+      <div class="round {{ 'flag' if rnd.flag or rnd.error }}">
+        <div>
+          <strong>Round {{ rnd.id }}</strong>
+          <span class="muted">{% if rnd.total %}&middot; printed count {{ rnd.total }}{% endif %}</span>
+          {% if rnd.flag %}<span class="badge">needs review</span>{% endif %}
+        </div>
+        <div class="muted">{{ rnd.text }}</div>
+        <input name="{{ rnd.key }}" value="{{ rnd.notation }}" aria-label="Round {{ rnd.id }} notation" style="width:100%">
+        {% if rnd.error %}<div class="err">{{ rnd.error }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  {% endfor %}
+
+  <p><button class="primary">Save pattern</button></p>
+</form>
+{% endif %}

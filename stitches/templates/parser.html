@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>PDF parser</h1>
-<p class="muted">Upload a pattern PDF. For now this only extracts the text and splits it into rounds;
-rule-based and LLM parsing are still to come.</p>
-<form hx-post="/parser/upload" hx-encoding="multipart/form-data" hx-target="#result">
+<p class="muted">Upload a pattern PDF. A local model translates each round, the app checks it against the
+stitch count printed in the pattern, and you review the result before it is saved.
+Parsing runs in the background and can take several minutes.</p>
+<form hx-post="/parser/upload" hx-encoding="multipart/form-data" hx-target="#result" hx-swap="innerHTML">
   <input type="file" name="pdf" accept="application/pdf" required>
   <button class="primary">Parse</button>
 </form>
-<div id="result"></div>
+<div id="result" {% if job %}hx-get="/parser/jobs/{{ job.id }}" hx-trigger="load"{% endif %}></div>
 {% endblock %}
