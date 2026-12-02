@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stitches</title>
+  <script src="/static/htmx.min.js"></script>
+  <style>
+    :root { --fg:#222; --bg:#fbf7f2; --accent:#a8325e; --muted:#777; }
+    body { font-family: system-ui, sans-serif; color: var(--fg); background: var(--bg); margin: 0; }
+    nav { display: flex; gap: 1rem; padding: .75rem 1rem; background: var(--accent); }
+    nav a { color: #fff; text-decoration: none; padding: .25rem .5rem; border-radius: .25rem; }
+    nav a.active { background: rgba(255,255,255,.25); }
+    main { max-width: 42rem; margin: 1rem auto; padding: 0 1rem; }
+    .muted { color: var(--muted); }
+    button { font-size: 1.1rem; padding: .6rem 1.2rem; border-radius: .5rem; border: 1px solid var(--accent);
+             background: #fff; color: var(--accent); cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; }
+    pre { white-space: pre-wrap; background: #fff; padding: .75rem; border-radius: .5rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/counter" class="{{ 'active' if active == 'counter' }}">Counter</a>
+    <a href="/patterns" class="{{ 'active' if active == 'patterns' }}">Patterns</a>
+    <a href="/parser" class="{{ 'active' if active == 'parser' }}">PDF parser</a>
+  </nav>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

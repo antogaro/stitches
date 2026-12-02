@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Pick a pattern</h1>
+{% for slug, p in patterns.items() %}
+  <p><a href="/counter/{{ slug }}">{{ p.name }}</a></p>
+{% else %}
+  <p class="muted">No patterns yet. Add a .yaml file to <code>patterns/</code> or parse a PDF.</p>
+{% endfor %}
+{% endblock %}

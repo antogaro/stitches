@@ -1,0 +1,117 @@
+"""Pattern schema and expansion logic.
+
+A pattern is sections -> rounds -> steps. A step is either a run of one
+stitch (``{stitch: sc, count: 6}``) or a repeated group
+(``{repeat: 6, do: [...]}``).
+
+Two different numbers matter and must not be confused:
+
+* *actions*: what you tap "next" for. An ``inc`` is one action.
+* *stitch count*: how many stitches the round has when finished, i.e. the
+  number written in parentheses at the end of a round, e.g. ``(18)``. An
+  ``inc`` adds two stitches, a ``dec`` adds one, and chains / slip stitches
+  do not count.
+"""
+
+from __future__ import annotations
+
+from typing import Union
+
+from pydantic import BaseModel, Field
+
+# How many stitches each action contributes to the round's final count.
+STITCHES_PRODUCED: dict[str, int] = {
+    "sc": 1,
+    "hdc": 1,
+    "dc": 1,
+    "tr": 1,
+    "inc": 2,
+    "dec": 1,
+    "ch": 0,
+    "sl st": 0,
+}
+
+
+class Stitch(BaseModel):
+    stitch: str
+    count: int = Field(default=1, ge=1)
+
+
+class Repeat(BaseModel):
+    repeat: int = Field(ge=1)
+    do: list["Step"]
+
+
+Step = Union[Stitch, Repeat]
+Repeat.model_rebuild()
+
+
+class Round(BaseModel):
+    id: str
+    steps: list[Step]
+    text: str = ""  # original pattern text, kept for review/reparsing
+    total: int | None = None  # declared stitch count, e.g. the "(18)"
+    needs_review: bool = False
+
+    def actions(self) -> list[str]:
+        return _expand(self.steps)
+
+    def stitch_count(self) -> int:
+        return sum(STITCHES_PRODUCED.get(a, 0) for a in self.actions())
+
+    def is_consistent(self) -> bool:
+        """True if the steps add up to the declared total (or none declared)."""
+        return self.total is None or self.total == self.stitch_count()
+
+
+class Section(BaseModel):
+    name: str
+    rounds: list[Round]
+
+
+class Pattern(BaseModel):
+    name: str
+    author: str | None = None
+    source: str | None = None
+    notes: str | None = None
+    sections: list[Section]
+
+    def flatten(self) -> list["Action"]:
+        """Every tappable action in order. Counter progress is an index here."""
+        out: list[Action] = []
+        for section in self.sections:
+            for rnd in section.rounds:
+                actions = rnd.actions()
+                for i, name in enumerate(actions, start=1):
+                    out.append(
+                        Action(
+                            section=section.name,
+                            round_id=rnd.id,
+                            stitch=name,
+                            position=i,
+                            round_length=len(actions),
+                            round_total=rnd.total,
+                            round_text=rnd.text,
+                        )
+                    )
+        return out
+
+
+class Action(BaseModel):
+    section: str
+    round_id: str
+    stitch: str
+    position: int  # 1-based position within the round
+    round_length: int
+    round_total: int | None = None
+    round_text: str = ""
+
+
+def _expand(steps: list[Step]) -> list[str]:
+    out: list[str] = []
+    for step in steps:
+        if isinstance(step, Stitch):
+            out.extend([step.stitch] * step.count)
+        else:
+            out.extend(_expand(step.do) * step.repeat)
+    return out

@@ -1,0 +1,11 @@
+{% if not has_text %}
+  <p>No text found. This is probably a scanned PDF (OCR is not implemented yet).</p>
+{% else %}
+  <h2>Detected rounds ({{ rounds | length }})</h2>
+  {% for rid, body in rounds %}
+    <p><strong>Round {{ rid }}</strong>: {{ body }}</p>
+  {% else %}
+    <p class="muted">No "Rnd N:" style lines recognised.</p>
+  {% endfor %}
+  <details><summary>Raw text</summary><pre>{{ text }}</pre></details>
+{% endif %}

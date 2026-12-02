@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Patterns</h1>
+{% for item in items %}
+  <p>
+    <strong>{{ item.pattern.name }}</strong>
+    <span class="muted">&middot; {{ item.progress }} / {{ item.actions }} stitches</span><br>
+    <a href="/counter/{{ item.slug }}">Open in counter</a>
+  </p>
+{% else %}
+  <p class="muted">No patterns found.</p>
+{% endfor %}
+{% endblock %}

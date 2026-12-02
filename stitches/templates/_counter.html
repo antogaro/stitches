@@ -1,0 +1,24 @@
+<div id="counter" hx-target="#counter" hx-swap="outerHTML">
+  {% if done %}
+    <h2>Finished! 🎉</h2>
+  {% else %}
+    <p class="muted">{{ current.section }} &middot; Round {{ current.round_id }}</p>
+    <div style="font-size:5rem; font-weight:bold; line-height:1.1">{{ current.stitch }}</div>
+    <p style="font-size:1.5rem">
+      Stitch {{ current.position }} / {{ current.round_length }}
+      {% if current.round_total %}<span class="muted">(round total: {{ current.round_total }})</span>{% endif %}
+    </p>
+    {% if current.round_text %}<p class="muted">{{ current.round_text }}</p>{% endif %}
+    <p class="muted">Next: {{ upcoming | join(", ") if upcoming else "end of pattern" }}</p>
+  {% endif %}
+
+  <p>
+    <button hx-post="/counter/{{ slug }}/back"
+            hx-trigger="click, keyup[key=='ArrowLeft'] from:body">Back</button>
+    <button class="primary" hx-post="/counter/{{ slug }}/next"
+            hx-trigger="click, keyup[key=='ArrowRight' || key==' '] from:body">Next</button>
+    <button hx-post="/counter/{{ slug }}/reset" hx-confirm="Start over?">Reset</button>
+  </p>
+  <p class="muted">{{ index }} / {{ total }} stitches. Keys: &rarr; or space = next, &larr; = back.</p>
+  {# TODO(voice): a script posting to /counter/{slug}/next on the spoken word "next" #}
+</div>

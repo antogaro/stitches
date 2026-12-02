@@ -1,0 +1,75 @@
+name: Amigurumi Bunny (sample)
+author: hand-written sample
+notes: Worked in continuous rounds, no joins.
+sections:
+  - name: Head
+    rounds:
+      - id: "1"
+        text: 6 sc in magic ring (6)
+        steps:
+          - {stitch: sc, count: 6}
+        total: 6
+      - id: "2"
+        text: inc in each st around (12)
+        steps:
+          - repeat: 6
+            do:
+              - {stitch: inc}
+        total: 12
+      - id: "3"
+        text: "*sc 1, inc*, repeat 6 times (18)"
+        steps:
+          - repeat: 6
+            do:
+              - {stitch: sc}
+              - {stitch: inc}
+        total: 18
+      - id: "4"
+        text: "*sc 2, inc*, repeat 6 times (24)"
+        steps:
+          - repeat: 6
+            do:
+              - {stitch: sc, count: 2}
+              - {stitch: inc}
+        total: 24
+      - id: "5"
+        text: sc in each st around (24)
+        steps:
+          - {stitch: sc, count: 24}
+        total: 24
+      - id: "6"
+        text: "*sc 2, dec*, repeat 6 times (18)"
+        steps:
+          - repeat: 6
+            do:
+              - {stitch: sc, count: 2}
+              - {stitch: dec}
+        total: 18
+      - id: "7"
+        text: "*sc 1, dec*, repeat 6 times (12)"
+        steps:
+          - repeat: 6
+            do:
+              - {stitch: sc}
+              - {stitch: dec}
+        total: 12
+  - name: Ears (make 2)
+    rounds:
+      - id: "1"
+        text: 6 sc in magic ring (6)
+        steps:
+          - {stitch: sc, count: 6}
+        total: 6
+      - id: "2"
+        text: "*sc 1, inc*, repeat 3 times (9)"
+        steps:
+          - repeat: 3
+            do:
+              - {stitch: sc}
+              - {stitch: inc}
+        total: 9
+      - id: "3"
+        text: sc in each st around (9)
+        steps:
+          - {stitch: sc, count: 9}
+        total: 9

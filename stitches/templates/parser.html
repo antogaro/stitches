@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>PDF parser</h1>
+<p class="muted">Upload a pattern PDF. For now this only extracts the text and splits it into rounds;
+rule-based and LLM parsing are still to come.</p>
+<form hx-post="/parser/upload" hx-encoding="multipart/form-data" hx-target="#result">
+  <input type="file" name="pdf" accept="application/pdf" required>
+  <button class="primary">Parse</button>
+</form>
+<div id="result"></div>
+{% endblock %}
