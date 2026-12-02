@@ -33,6 +33,8 @@ Code finds the rounds (ids, section headings, printed totals); the model only tr
 round at a time into a small notation (`(sc, inc) x6`), which is parsed and checked
 against the printed stitch count. Rounds that fail are retried, then flagged in the review form.
 
+To get Ollama running:
+
 ```sh
 sudo zypper install ollama && sudo systemctl enable --now ollama
 ollama pull qwen2.5:7b-instruct

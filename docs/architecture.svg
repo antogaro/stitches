@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 860" width="1240" height="860" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .t { font-size: 14px; fill: #222; }
+      .s { font-size: 12px; fill: #555; }
+      .h { font-size: 15px; font-weight: bold; fill: #222; }
+      .code { fill: #e8f0fe; stroke: #4a72c4; stroke-width: 1.5; }
+      .ai   { fill: #fff0d6; stroke: #d98a00; stroke-width: 2; }
+      .data { fill: #e9f5e9; stroke: #4c9a4c; stroke-width: 1.5; }
+      .grp  { fill: #fafafa; stroke: #999; stroke-width: 1.5; }
+      .ln   { stroke: #444; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+  <rect width="1240" height="860" fill="#ffffff"/>
+
+  <!-- Browser -->
+  <rect x="40" y="100" width="230" height="330" rx="10" class="grp"/>
+  <text x="60" y="128" class="h">Browser</text>
+  <text x="60" y="146" class="s">pages + htmx (no JS app)</text>
+  <rect x="60" y="165" width="190" height="62" rx="6" class="code"/>
+  <text x="75" y="190" class="t" font-weight="bold">Counter</text><text x="75" y="210" class="s">next / back / reset</text>
+  <rect x="60" y="243" width="190" height="62" rx="6" class="code"/>
+  <text x="75" y="268" class="t" font-weight="bold">Patterns</text><text x="75" y="288" class="s">list + saved progress</text>
+  <rect x="60" y="321" width="190" height="62" rx="6" class="code"/>
+  <text x="75" y="346" class="t" font-weight="bold">PDF parser</text><text x="75" y="366" class="s">upload, progress, review</text>
+  <text x="60" y="412" class="s" fill="#a0a0a0">(voice control: planned)</text>
+
+  <!-- Browser <-> app -->
+  <line x1="272" y1="265" x2="338" y2="265" class="ln" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="305" y="252" class="s" text-anchor="middle">HTTP</text>
+
+  <!-- Web app -->
+  <rect x="340" y="100" width="520" height="450" rx="10" class="grp"/>
+  <text x="360" y="128" class="h">Stitches web app &#8211; FastAPI (stitches/)</text>
+
+  <rect x="360" y="145" width="480" height="50" rx="6" class="code"/>
+  <text x="375" y="167" class="t" font-weight="bold">main.py</text><text x="375" y="185" class="s">routes: /counter  /patterns  /parser  (+ templates/ HTML)</text>
+
+  <rect x="360" y="210" width="230" height="50" rx="6" class="code"/>
+  <text x="375" y="232" class="t" font-weight="bold">jobs.py</text><text x="375" y="250" class="s">parse runs in a background thread</text>
+  <rect x="610" y="210" width="230" height="50" rx="6" class="code"/>
+  <text x="625" y="232" class="t" font-weight="bold">storage.py</text><text x="625" y="250" class="s">reads/writes YAML + progress</text>
+
+  <rect x="360" y="275" width="480" height="50" rx="6" class="code"/>
+  <text x="375" y="297" class="t" font-weight="bold">models.py</text><text x="375" y="315" class="s">Pattern &#8594; Section &#8594; Round &#8594; Steps; counts taps and stitches; checks totals</text>
+
+  <rect x="360" y="340" width="480" height="195" rx="8" fill="#fff" stroke="#4a72c4" stroke-dasharray="5 4" stroke-width="1.5"/>
+  <text x="375" y="362" class="h">parser/  (PDF &#8594; pattern)</text>
+  <rect x="375" y="378" width="220" height="62" rx="6" class="code"/>
+  <text x="388" y="401" class="t" font-weight="bold">base.py</text><text x="388" y="420" class="s">PDF &#8594; text per page</text>
+  <rect x="605" y="378" width="220" height="62" rx="6" class="ai"/>
+  <text x="618" y="401" class="t" font-weight="bold">llm.py</text><text x="618" y="420" class="s">asks the model, retries on errors</text>
+  <rect x="375" y="455" width="220" height="62" rx="6" class="code"/>
+  <text x="388" y="478" class="t" font-weight="bold">segment.py</text><text x="388" y="497" class="s">finds rounds, ids, totals, sections</text>
+  <rect x="605" y="455" width="220" height="62" rx="6" class="code"/>
+  <text x="618" y="478" class="t" font-weight="bold">notation.py</text><text x="618" y="497" class="s">"(sc, inc) x6" &#8594; structured steps</text>
+
+  <!-- Ollama + Claude -->
+  <rect x="940" y="100" width="260" height="160" rx="10" class="grp"/>
+  <text x="960" y="128" class="h">Ollama service</text>
+  <text x="960" y="146" class="s">separate program, localhost:11434</text>
+  <rect x="960" y="162" width="220" height="80" rx="6" class="ai"/>
+  <text x="975" y="188" class="t" font-weight="bold">the model</text>
+  <text x="975" y="208" class="s">qwen2.5:7b-instruct (4.7 GB)</text>
+  <text x="975" y="226" class="s">stored by Ollama itself</text>
+
+  <rect x="940" y="300" width="260" height="90" rx="10" fill="#fafafa" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="960" y="328" class="h">Claude API (optional)</text>
+  <text x="960" y="348" class="s">same job, hosted model;</text>
+  <text x="960" y="365" class="s">needs an API key, sends text out</text>
+
+  <polyline points="827,409 900,409 900,175 938,175" class="ln" marker-end="url(#arrow)"/>
+  <polyline points="900,345 938,345" class="ln" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <text x="908" y="432" class="s">one round of text in,</text>
+  <text x="908" y="448" class="s">short answer out</text>
+
+  <!-- Data -->
+  <rect x="340" y="590" width="240" height="70" rx="8" class="data"/>
+  <text x="358" y="617" class="t" font-weight="bold">patterns/*.yaml</text><text x="358" y="637" class="s">one file per pattern</text>
+  <rect x="620" y="590" width="240" height="70" rx="8" class="data"/>
+  <text x="638" y="617" class="t" font-weight="bold">progress/*.json</text><text x="638" y="637" class="s">where you stopped counting</text>
+  <line x1="460" y1="552" x2="460" y2="588" class="ln" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <line x1="740" y1="552" x2="740" y2="588" class="ln" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="888" y="620" class="s">no database: back up</text>
+  <text x="888" y="637" class="s">by copying the folders</text>
+
+  <!-- Flow strip -->
+  <text x="40" y="712" class="h">What happens when you parse a PDF</text>
+  <g>
+    <rect x="40"   y="728" width="170" height="70" rx="6" class="code"/><text x="52"  y="752" class="t" font-weight="bold">1  Read PDF</text><text x="52"  y="772" class="s">text of each page</text><text x="52" y="788" class="s">(code)</text>
+    <rect x="238"  y="728" width="170" height="70" rx="6" class="code"/><text x="250" y="752" class="t" font-weight="bold">2  Find rounds</text><text x="250" y="772" class="s">id, section, printed</text><text x="250" y="788" class="s">total (code)</text>
+    <rect x="436"  y="728" width="170" height="70" rx="6" class="ai"/><text x="448" y="752" class="t" font-weight="bold">3  Translate</text><text x="448" y="772" class="s">one round into notation</text><text x="448" y="788" class="s">(the model)</text>
+    <rect x="634"  y="728" width="170" height="70" rx="6" class="code"/><text x="646" y="752" class="t" font-weight="bold">4  Check</text><text x="646" y="772" class="s">stitches add up to the</text><text x="646" y="788" class="s">printed total? (code)</text>
+    <rect x="832"  y="728" width="170" height="70" rx="6" class="code"/><text x="844" y="752" class="t" font-weight="bold">5  Review</text><text x="844" y="772" class="s">you fix flagged</text><text x="844" y="788" class="s">rounds (you)</text>
+    <rect x="1030" y="728" width="170" height="70" rx="6" class="data"/><text x="1042" y="752" class="t" font-weight="bold">6  Save</text><text x="1042" y="772" class="s">patterns/name.yaml</text><text x="1042" y="788" class="s">then use the counter</text>
+  </g>
+  <g class="ln" marker-end="url(#arrow)">
+    <line x1="211" y1="763" x2="236" y2="763" marker-end="url(#arrow)"/>
+    <line x1="409" y1="763" x2="434" y2="763" marker-end="url(#arrow)"/>
+    <line x1="607" y1="763" x2="632" y2="763" marker-end="url(#arrow)"/>
+    <line x1="805" y1="763" x2="830" y2="763" marker-end="url(#arrow)"/>
+    <line x1="1003" y1="763" x2="1028" y2="763" marker-end="url(#arrow)"/>
+  </g>
+  <path d="M 719 726 C 719 700, 521 700, 521 726" class="ln" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="620" y="696" class="s" text-anchor="middle">wrong? ask again (max 2 retries)</text>
+
+  <!-- Legend -->
+  <rect x="40" y="824" width="16" height="14" class="code"/><text x="62" y="836" class="s">plain code</text>
+  <rect x="160" y="824" width="16" height="14" class="ai"/><text x="182" y="836" class="s">AI model involved</text>
+  <rect x="320" y="824" width="16" height="14" class="data"/><text x="342" y="836" class="s">your data on disk</text>
+</svg>
