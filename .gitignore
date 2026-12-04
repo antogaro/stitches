@@ -5,3 +5,5 @@ progress/
 .pytest_cache/
 samples/
 *.pdf
+stitches/static/vosk/
+claude-work

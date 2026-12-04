@@ -70,3 +70,37 @@ def test_unknown_pattern_and_command(client):
     assert client.get("/counter/nope").status_code == 404
     assert client.post("/counter/amigurumi-bunny/explode").status_code == 404
     assert client.get("/counter/..%2Fetc").status_code in (404, 405)
+
+
+# --- voice control wiring -------------------------------------------------------------
+
+
+def test_counter_page_has_voice_controls_and_command_hooks(client):
+    page = client.get("/counter/amigurumi-bunny").text
+    assert 'id="voice-toggle"' in page and 'id="voice-status"' in page
+    assert 'data-cmd="next"' in page and 'data-cmd="back"' in page
+    assert "/static/voice.js" in page
+    # the voice buttons must survive htmx swapping the counter fragment
+    fragment = client.post("/counter/amigurumi-bunny/next").text
+    assert 'data-cmd="next"' in fragment and "voice-toggle" not in fragment
+    assert client.get("/static/voice.js").status_code == 200
+
+
+def test_concurrent_commands_never_lose_a_stitch(client):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda _: client.post("/counter/amigurumi-bunny/next"), range(30)))
+    assert storage.get_progress("amigurumi-bunny") == 30
+
+
+def test_voice_logic_with_node():
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    test_file = Path(__file__).with_name("voice.test.mjs")
+    result = subprocess.run([node, "--test", str(test_file)], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr

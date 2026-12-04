@@ -13,12 +13,11 @@
   {% endif %}
 
   <p>
-    <button hx-post="/counter/{{ slug }}/back"
+    <button data-cmd="back" hx-post="/counter/{{ slug }}/back"
             hx-trigger="click, keyup[key=='ArrowLeft'] from:body">Back</button>
-    <button class="primary" hx-post="/counter/{{ slug }}/next"
+    <button class="primary" data-cmd="next" hx-post="/counter/{{ slug }}/next"
             hx-trigger="click, keyup[key=='ArrowRight' || key==' '] from:body">Next</button>
     <button hx-post="/counter/{{ slug }}/reset" hx-confirm="Start over?">Reset</button>
   </p>
   <p class="muted">{{ index }} / {{ total }} stitches. Keys: &rarr; or space = next, &larr; = back.</p>
-  {# TODO(voice): a script posting to /counter/{slug}/next on the spoken word "next" #}
 </div>

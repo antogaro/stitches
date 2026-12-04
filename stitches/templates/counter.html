@@ -2,4 +2,9 @@
 {% block content %}
 <h1>{{ pattern.name }}</h1>
 {% include "_counter.html" %}
+<p>
+  <button id="voice-toggle" type="button">🎤 Voice: off</button>
+  <span id="voice-status" class="muted" role="status" aria-live="polite"></span>
+</p>
+<script src="/static/voice.js" defer></script>
 {% endblock %}

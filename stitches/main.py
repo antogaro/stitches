@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 import re
@@ -21,6 +22,7 @@ app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 
 MAX_PDF_BYTES = 20 * 1024 * 1024
+_counter_lock = threading.Lock()  # read-modify-write of the saved position
 UPCOMING = 5  # how many upcoming stitches the counter previews
 
 
@@ -78,18 +80,20 @@ def counter_view(request: Request, slug: str):
 @app.post("/counter/{slug}/{command}", response_class=HTMLResponse)
 def counter_command(request: Request, slug: str, command: str):
     """next / back / reset. Returns just the counter fragment for htmx."""
-    ctx = _counter_ctx(slug)
-    index = ctx["index"]
-    if command == "next":
-        index = min(index + 1, ctx["total"])
-    elif command == "back":
-        index = max(index - 1, 0)
-    elif command == "reset":
-        index = 0
-    else:
+    if command not in ("next", "back", "reset"):
         raise HTTPException(404, "unknown command")
-    storage.set_progress(slug, index)
-    return templates.TemplateResponse(request, "_counter.html", _counter_ctx(slug))
+    with _counter_lock:
+        ctx = _counter_ctx(slug)
+        index = ctx["index"]
+        if command == "next":
+            index = min(index + 1, ctx["total"])
+        elif command == "back":
+            index = max(index - 1, 0)
+        else:
+            index = 0
+        storage.set_progress(slug, index)
+        ctx = _counter_ctx(slug)
+    return templates.TemplateResponse(request, "_counter.html", ctx)
 
 
 # --- pdf parser -------------------------------------------------------------

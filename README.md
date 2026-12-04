@@ -2,7 +2,7 @@
 
 Self-hosted, hands-free crochet stitch counter and pattern parser.
 
-- **Counter**: step through a pattern one stitch at a time (buttons and keys now; voice planned).
+- **Counter**: step through a pattern one stitch at a time with buttons, keys, or your voice (say "next").
 - **Patterns**: list of YAML patterns in `patterns/`, with saved progress.
 - **PDF parser**: upload a PDF, a local (or Claude) model translates each round, the app checks it against the printed stitch count, you review and save.
 
@@ -55,7 +55,28 @@ Known limits: "matches the printed count" means the stitches add up, not that th
 rounds written like `R10 (Border...)` are not recognised; assembly text between rounds is dropped;
 scanned PDFs need OCR (not implemented); parse jobs live in memory and are lost on restart.
 
+## Voice control
+
+Speech recognition runs in the browser (Vosk compiled to WebAssembly), so no audio leaves your machine.
+It only understands a tiny grammar: **next**, **back**, **undo** (= back); everything else is ignored.
+Each recognised command plays a short beep (high = next, low = back) so you can crochet without looking.
+
+One-time setup, then press **Voice** on the counter page:
+
+```sh
+scripts/fetch-vosk.sh      # downloads the library + a 40 MB English model into stitches/static/vosk/
+```
+
+The script checks pinned checksums and the files are git-ignored. The microphone only works on
+`http://localhost` or `https://`: opening the app from your phone over `http://192.168.x.x:8000` will
+be refused by the browser, so use HTTPS (e.g. `uvicorn --ssl-keyfile key.pem --ssl-certfile cert.pem`
+with a self-signed certificate) for that.
+
+Commands are applied one at a time, in order, and the server serialises position updates, so quick
+repeats ("next, next") are not lost. Words recognised with low confidence are ignored and shown as
+"not sure" in the status line (`MIN_CONF` in `static/voice.js`).
+
 ## Roadmap
 
-1. Voice commands in the browser (Vosk with a small grammar: next / back / undo).
+1. Voice: tune confidence on real use; optional faster mode that acts on partial results.
 2. Parser: more round formats, instruction steps between rounds, OCR.
