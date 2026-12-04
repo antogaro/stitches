@@ -42,8 +42,22 @@ def _is_heading(line: str) -> bool:
     )
 
 
+def _undouble(word: str) -> str:
+    """'NNNooossseee' -> 'Nose', 'TTaabbllee' -> 'Table': some PDFs draw headings twice or
+    three times offset, so the text layer repeats every character. Only collapses a word when
+    EVERY run of equal characters is a multiple of k, so normal words ('Moogle', 'Cotton') are safe."""
+    if len(word) < 4:
+        return word
+    runs = [(m.group(1), len(m.group(0))) for m in re.finditer(r"(.)\1*", word)]
+    for k in (3, 2):
+        if all(n % k == 0 for _, n in runs):
+            return "".join(ch * (n // k) for ch, n in runs)
+    return word
+
+
 def _clean_heading(line: str) -> str:
-    return re.sub(r"\s*\((?:continued?|cont\.?)\)\s*$", "", line.strip(), flags=re.I)
+    line = re.sub(r"\s*\((?:continued?|cont\.?)\)\s*$", "", line.strip(), flags=re.I)
+    return " ".join(_undouble(w) for w in line.split())
 
 
 def _split_total(text: str) -> tuple[str, int | None]:

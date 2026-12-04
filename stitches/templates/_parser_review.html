@@ -10,8 +10,10 @@
     {{ r.no_total }} have no printed count to check against{% endif %}.
   </p>
   <p class="muted">
+    "Needs review" means the parser could not make the stitches add up to the count printed in the pattern,
+    so check the round against the original text.
     "Matches the printed count" means the stitches add up, not that the order is right.
-    Notation: <code>6 sc</code>, <code>(sc, inc) x6</code>, <code>ch 2, 3 dc</code>.
+    Notation: <code>6 sc</code>, <code>(sc, inc) x6</code>, <code>ch 2, 3 dc</code>, front/back loop only: <code>flo 60 sc</code>, <code>blo (sc, inc) x6</code>, 3 sc in one stitch: <code>triple-inc</code>.
     Empty a field to leave that round out.
   </p>
 
@@ -32,6 +34,7 @@
           {% if rnd.flag %}<span class="badge">needs review</span>{% endif %}
         </div>
         <div class="muted">{{ rnd.text }}</div>
+        {% if rnd.flag and rnd.reason %}<div class="warn">Why it needs review: {{ rnd.reason }}</div>{% endif %}
         <input name="{{ rnd.key }}" value="{{ rnd.notation }}" aria-label="Round {{ rnd.id }} notation" style="width:100%">
         {% if rnd.error %}<div class="err">{{ rnd.error }}</div>{% endif %}
       </div>

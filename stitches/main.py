@@ -123,7 +123,7 @@ def _review(request: Request, job: jobs.Job, form=None, errors=None, problems=No
             key = f"r{si}_{ri}"
             notation = form.get(key, "") if form is not None else to_notation(rnd.steps)
             rows.append(
-                {"key": key, "id": rnd.id, "text": rnd.text, "total": rnd.total, "flag": rnd.needs_review,
+                {"key": key, "id": rnd.id, "text": rnd.text, "total": rnd.total, "flag": rnd.needs_review, "reason": rnd.review_reason,
                  "notation": notation, "error": errors.get(key)}
             )
         sections.append({"key": f"s{si}", "name": form.get(f"s{si}", sec.name) if form is not None else sec.name, "rounds": rows})
@@ -203,6 +203,8 @@ async def parser_save(request: Request, job_id: str):
                 continue
             edited = Round(id=rnd.id, steps=steps, text=rnd.text, total=rnd.total)
             edited.needs_review = not edited.is_consistent()  # saved, but still marked
+            if edited.needs_review:
+                edited.review_reason = f"it expands to {edited.stitch_count()} stitches but the pattern says {edited.total}"
             rounds.append(edited)
         if rounds:
             sections.append(Section(name=(form.get(f"s{si}") or sec.name).strip(), rounds=rounds))

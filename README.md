@@ -78,5 +78,5 @@ repeats ("next, next") are not lost. Words recognised with low confidence are ig
 
 ## Roadmap
 
-1. Voice: tune confidence on real use; optional faster mode that acts on partial results.
-2. Parser: more round formats, instruction steps between rounds, OCR.
+1. Containerize the application
+2. Start following the pattern from a point of the user's choice

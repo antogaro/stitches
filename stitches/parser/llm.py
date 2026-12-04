@@ -36,7 +36,7 @@ from typing import Protocol, TypeVar
 
 from pydantic import BaseModel
 
-from ..models import Pattern, Round, Section
+from ..models import Pattern, Repeat, Round, Section, Stitch
 from .notation import NotationError, parse_notation
 from .segment import RawRound, find_rounds
 
@@ -56,9 +56,17 @@ NOTATION:
   - comma-separated actions, in order
   - "6 sc" is six single crochets; "sc" alone is one
   - repeats use parentheses: "(sc, inc) x6" - groups may nest
-  - only these stitch names: sc, hdc, dc, tr, inc, dec, hdc-inc, ch, sl st, turn, fasten off, skip
-  - "sc blo" / "sc flo" for back/front loop only
-  - US terms. Expand anything else into these: "inc3sc" is "3 sc"
+  - only these stitch names: sc, hdc, dc, tr, inc, dec, hdc-inc, triple-inc, triple-dec, ch, sl st, turn, fasten off, skip
+  - back/front loop only: put "blo" / "flo" in front of the stitches it applies to, up to the next comma:
+    "flo 60 sc", "flo (4 sc, inc, 4 sc), 18 hdc", "37 sc, flo 10 sc, 37 sc". To cover several items
+    use parentheses: "flo ((sc, inc) x6)". "In FLO, sc 8" is "flo 8 sc"
+  - "triple-inc" is 3 sc worked into the SAME stitch ("inc3sc", "3 sc in the same stitch");
+    "3 inc" (with a space) is three increases in a row, which is different and stays "3 inc".
+    A number glued to inc, like "3inc", is the abbreviation for 3 sc in the same stitch: triple-inc
+  - "triple-dec" is 3 stitches worked together into one ("sc3tog", "3 sc together")
+  - careful: some patterns write "3 sc together" but mean 3 sc in the same stitch. If unsure, pick
+    triple-dec; the printed total is checked afterwards and the other one is tried automatically
+  - US terms. Expand anything else into these
   - "6 inc" means six increases, not six stitches: write "6 inc"
   - "MR" / "magic ring" is not a stitch: leave it out ("6 sc in MR" is "6 sc")
   - "sc in each st around" with a printed total of 24 is "24 sc"
@@ -71,6 +79,9 @@ EXAMPLES
   Ch 1, turn: inc, 6 sc, inc [10]      -> {"steps": "ch, turn, inc, 6 sc, inc"}
   *sc 2, dec*, repeat around (12)      -> {"steps": "(2 sc, dec) x3"}
   2 sl st, fasten off.                 -> {"steps": "2 sl st, fasten off"}
+  FLO (4 sc, 1 inc, 4 sc), 18 hdc (31) -> {"steps": "flo (4 sc, inc, 4 sc), 18 hdc"}
+  BLO sc around (52)                   -> {"steps": "blo 52 sc"}
+  (sc 2, 3inc) x4 [20]                 -> {"steps": "(2 sc, triple-inc) x4"}
 """
 
 USER_TEMPLATE = "ROUND TEXT: {text}\nPRINTED TOTAL: {total}"
@@ -223,9 +234,36 @@ def _check(raw: RawRound, steps_text: str) -> tuple[list | None, str | None]:
     except NotationError as e:
         return None, f"the notation is invalid ({e})"
     rnd = Round(id=raw.id, steps=steps, total=raw.total)
-    if not rnd.is_consistent():
-        return None, f"it expands to {rnd.stitch_count()} stitches but the pattern says {raw.total}"
-    return steps, None
+    if rnd.is_consistent():
+        return steps, None
+    # "3 sc together" is ambiguous (decrease or 3-in-one-stitch). The printed total tells them apart.
+    swapped = _swap_triples(steps)
+    if swapped is not None and Round(id=raw.id, steps=swapped, total=raw.total).is_consistent():
+        return swapped, None
+    return None, f"it expands to {rnd.stitch_count()} stitches but the pattern says {raw.total}"
+
+
+_TRIPLE_SWAP = {"triple-inc": "triple-dec", "triple-dec": "triple-inc"}
+
+
+def _swap_triples(steps: list) -> list | None:
+    """Copy of ``steps`` with triple-inc and triple-dec exchanged; None if it has neither."""
+    found = False
+
+    def swap(items):
+        nonlocal found
+        out = []
+        for step in items:
+            if isinstance(step, Stitch):
+                name = _TRIPLE_SWAP.get(step.stitch)
+                found = found or name is not None
+                out.append(Stitch(stitch=name or step.stitch, count=step.count))
+            else:
+                out.append(Repeat(repeat=step.repeat, do=swap(step.do)))
+        return out
+
+    swapped = swap(steps)
+    return swapped if found else None
 
 
 def parse_pages(
@@ -286,6 +324,9 @@ def _resolve(raw: RawRound, backend: Backend, report: ParseReport) -> list[Round
             out.append(Round(id=rid, steps=steps, text=raw.text, total=raw.total))
         else:
             report.needs_review += 1
-            report.problems.append(f"{raw.section} round {rid}: {problem}")
-            out.append(Round(id=rid, steps=[], text=raw.text, total=raw.total, needs_review=True))
+            why = f"{problem}; the model wrote: {answer!r}" if answer else problem
+            report.problems.append(f"{raw.section} round {rid}: {why}")
+            out.append(
+                Round(id=rid, steps=[], text=raw.text, total=raw.total, needs_review=True, review_reason=why)
+            )
     return out

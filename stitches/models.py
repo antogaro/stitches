@@ -27,6 +27,8 @@ STITCHES_PRODUCED: dict[str, int] = {
     "tr": 1,
     "inc": 2,
     "hdc-inc": 2,  # 2 hdc in the same stitch: one tap, two stitches
+    "triple-inc": 3,  # 3 sc in the same stitch ("inc3sc"): one tap, three stitches
+    "triple-dec": 1,  # 3 stitches worked together ("sc3tog"): one tap, one stitch
     "dec": 1,
     "ch": 0,
     "sl st": 0,
@@ -68,16 +70,21 @@ class Round(BaseModel):
     text: str = ""  # original pattern text, kept for review/reparsing
     total: int | None = None  # declared stitch count, e.g. the "(18)"
     needs_review: bool = False
+    review_reason: str | None = None  # why the parser flagged it, shown in the review form
 
     def actions(self) -> list[str]:
         return _expand(self.steps)
 
-    def stitch_count(self) -> int:
-        return sum(STITCHES_PRODUCED.get(base_stitch(a), 0) for a in self.actions())
+    def stitch_count(self, slip_stitches: bool = False) -> int:
+        """Stitches the round ends with. Slip stitches normally add none (joins), but a round that
+        is made of them ("BLO 16 slst (16)") counts each one: ``slip_stitches=True``."""
+        extra = {"sl st": 1} if slip_stitches else {}
+        return sum({**STITCHES_PRODUCED, **extra}.get(base_stitch(a), 0) for a in self.actions())
 
     def is_consistent(self) -> bool:
-        """True if the steps add up to the declared total (or none declared)."""
-        return self.total is None or self.total == self.stitch_count()
+        """True if the steps add up to the declared total (or none declared), counting
+        slip stitches either way, because patterns differ."""
+        return self.total is None or self.total in (self.stitch_count(), self.stitch_count(slip_stitches=True))
 
 
 class Section(BaseModel):

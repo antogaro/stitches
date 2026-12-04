@@ -69,6 +69,7 @@ def test_upload_starts_a_polling_job_then_shows_review(env):
     finish(jid)
     page = env.get(f"/parser/jobs/{jid}").text
     assert "Review" in page and "needs review" in page
+    assert "Why it needs review: it expands to 15 stitches but the pattern says 18" in page
     assert 'value="6 sc"' in page and 'name="r0_2" value=""' in page  # the flagged round is empty to fill in
     assert 'value="mimikyu-pattern"' in page  # slug suggested from the file name
 
